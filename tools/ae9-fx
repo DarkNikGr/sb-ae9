@@ -701,7 +701,8 @@ class Win(Adw.ApplicationWindow):
         split.set_content(self.content_page)
         split.set_min_sidebar_width(210)
         split.set_max_sidebar_width(260)
-        self.set_content(split)
+        self.toast_overlay = Adw.ToastOverlay(child=split)
+        self.set_content(self.toast_overlay)
 
         self.page_rows = []
         for title, icon, build in (
@@ -1148,7 +1149,9 @@ class Win(Adw.ApplicationWindow):
         self.pending[name] = GLib.timeout_add(180, flush)
 
     def toast(self, text):
-        self.add_toast(Adw.Toast(title=text, timeout=4))
+        # Error texts may contain <, > or &; do not parse them as Pango markup.
+        self.toast_overlay.add_toast(
+            Adw.Toast(title=text, timeout=4, use_markup=False))
 
     # ── state ─────────────────────────────────────────────────────────────────
 
