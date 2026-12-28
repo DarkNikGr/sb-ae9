@@ -7723,8 +7723,14 @@ static int ca0132_build_controls(struct hda_codec *codec)
 			return err;
 		if (ca0132_quirk(spec) == QUIRK_AE9 &&
 		    spec->vmaster_mute.sw_kctl) {
+#ifdef AE9_VMASTER_HOOK_HAS_CARD
+			err = snd_ctl_add_vmaster_hook(codec->card,
+						       spec->vmaster_mute.sw_kctl,
+						       ae9_vmaster_mute_changed, spec);
+#else
 			err = snd_ctl_add_vmaster_hook(spec->vmaster_mute.sw_kctl,
 						       ae9_vmaster_mute_changed, spec);
+#endif
 			if (err < 0)
 				return err;
 		}

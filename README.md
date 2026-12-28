@@ -12,7 +12,7 @@ the ACM protocol and routing. A small HDA-core fix stops this card from hard-loc
 the machine. Everything runs under plain ALSA, PipeWire and WirePlumber.
 
 **Status: working.** Developed and tested on the physical card and ACM on Fedora 44
-(kernel 7.2) and Ubuntu (kernel 7.0). Not upstream yet.
+(kernel 7.2) and Ubuntu (kernel 7.0), and on Fedora 45 (kernel 7.3.10). Not upstream yet.
 
 ---
 

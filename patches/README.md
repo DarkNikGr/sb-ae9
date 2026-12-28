@@ -32,7 +32,11 @@ into one patch for a quick read.
   with the ES9038 trims kept at 0 dB (and a label fix for the
   existing AE-5 control).
 
-The **out-of-tree tree** in `driver/` is based on v7.0 and intentionally
+The **out-of-tree tree** in `driver/` builds against v7.0 through v7.3.
+The codec driver is based on v7.0 and its private headers follow v7.3.10;
+`snd-hda-core` follows v7.3.10.  API changes that stable kernels backport
+at different releases are switched on by probing the target kernel's
+headers in the Makefiles, not by version checks.  The tree intentionally
 keeps the scoped `hdac_bus_needs_posted_flush()` helper: the DKMS package
 replaces `snd-hda-core` for every controller, so the readbacks should only
 be paid on the AE-9.  `patches/0001` is the generic upstream version, where

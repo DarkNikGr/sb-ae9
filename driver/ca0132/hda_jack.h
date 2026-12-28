@@ -44,6 +44,10 @@ struct hda_jack_tbl {
 	int type;
 	int button_state;
 	struct snd_jack *jack;
+	/* Added by a 7.3.y stable fix.  The driver only reaches entries through
+	 * snd_hda_jack_tbl_get(), so the trailing field is harmless on kernels
+	 * without it. */
+	struct hda_jack_tbl *next;
 };
 
 struct hda_jack_keymap {
