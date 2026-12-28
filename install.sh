@@ -50,6 +50,15 @@ install -m 644 "$SRC/install/sb-ae9.conf" /etc/modprobe.d/sb-ae9.conf
 rm -f "$home/.config/wireplumber/main.lua.d/51-ae9-soft-mixer.lua" \
       "$home/.config/wireplumber/wireplumber.conf.d/51-ae9-soft-mixer.conf" \
       "$home/.config/wireplumber/wireplumber.conf.d/51-ae9-soft-mixer.conf.disabled"
+# install -D would create missing parents owned by root, and ae9-fx (running as
+# the user) could not save its settings there. Create them for the user, and
+# repair directories left behind by earlier runs.
+for d in .config .config/pipewire .config/pipewire/pipewire.conf.d \
+         .config/wireplumber .config/wireplumber/wireplumber.conf.d \
+         .local .local/bin .local/share .local/share/applications; do
+  mkdir -p "$home/$d"
+  chown "$usr:" "$home/$d"
+done
 inputs_conf="$home/.config/pipewire/pipewire.conf.d/20-ae9-inputs.conf"
 if [ -f "$inputs_conf" ] && [ "${AE9_RESET_CONFIGS:-0}" != 1 ]; then
   # The Input page stores per-input rates/formats in this file; keep them.
