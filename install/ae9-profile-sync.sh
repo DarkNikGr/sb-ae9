@@ -16,7 +16,10 @@
 set -u
 
 CARD=${AE9_CARD:-Creative}
+# Short wait while something is settling, or without event support.
 INTERVAL=${AE9_SYNC_INTERVAL:-2}
+# Longest wait without any change; only a safety net for a missed event.
+IDLE=${AE9_SYNC_IDLE:-60}
 
 log() { printf '%s ae9-profile-sync: %s\n' "$(date '+%H:%M:%S')" "$*"; }
 
@@ -264,6 +267,48 @@ route_for_out() {
 	esac
 }
 
+# Print a line for every change on the card's mixer or on a PipeWire card, sink
+# or default device.  Both monitors are restarted if the card or PipeWire goes
+# away; the extra line makes the main loop look again after a reconnect.
+watch_events() {
+	while :; do
+		stdbuf -oL alsactl monitor "hw:$CARD" 2>/dev/null
+		sleep 5
+		echo restart
+	done &
+	while :; do
+		LC_ALL=C stdbuf -oL pactl subscribe 2>/dev/null |
+			grep --line-buffered -E 'on (card|sink|server) #'
+		sleep 5
+		echo restart
+	done &
+	wait
+}
+
+events=0
+if command -v alsactl >/dev/null && command -v pactl >/dev/null &&
+   command -v stdbuf >/dev/null; then
+	exec 3< <(watch_events)
+	events=1
+else
+	log "alsactl, pactl or stdbuf missing; polling every ${INTERVAL}s"
+fi
+
+# Sleep until something changed.  $1 = longest wait in seconds.
+wait_change() {
+	local end
+	if [ "$events" = 0 ]; then
+		sleep "$INTERVAL"
+		return
+	fi
+	read -r -t "$1" -u 3 _ || return 0
+	# One change causes a burst of events: let it settle, then drop the rest.
+	# Events that arrive later stay queued for the next round.
+	sleep 0.5
+	end=$((SECONDS + 2))
+	while [ "$SECONDS" -lt "$end" ] && read -r -t 0.01 -u 3 _; do :; done
+}
+
 # Wait for the card and for PipeWire to publish the AE-9.
 for _ in $(seq 1 60); do
 	[ -n "$(card_num)" ] && [ -n "$(dev_active)" ] && break
@@ -280,9 +325,17 @@ first=1
 first_route=1
 guard=0
 rguard=0
+settled=0
 
 while :; do
-	sleep "$INTERVAL"
+	# Look again soon if the last round was incomplete or inside a guard time.
+	if [ "$settled" = 1 ] && [ "$start" -ge "$guard" ] && [ "$start" -ge "$rguard" ]; then
+		wait_change "$IDLE"
+	else
+		wait_change "$INTERVAL"
+	fi
+	start=$SECONDS
+	settled=0
 	read -r dev prof <<<"$(dev_active | tr '|' ' ')"
 	[ -n "${dev:-}" ] || continue
 	cfg=$(get_cfg)
@@ -378,4 +431,5 @@ while :; do
 	last_route="$rname"
 	[ -n "$vol" ] && last_vol="$vol"
 	[ -n "$sink" ] && last_mute="$mute"
+	settled=1
 done

@@ -560,7 +560,8 @@ journalctl --user -u ae9-defaults
 ```
 
 `ae9-profile-sync` (user service, always running) keeps two pairs of controls in
-step, polling every 2 s:
+step. It waits for ALSA and PipeWire change events, with a check every 60 s as a
+safety net (without `alsactl`, `pactl` or `stdbuf` it polls every 2 s):
 
 - `Surround Channel Config` (`2.0`…`5.1`) ↔ the PipeWire card profile and the analog
   sink used as default;
