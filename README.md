@@ -48,7 +48,7 @@ the same meaning as the Features table below.
 | ACM | Headphone output (ES9038Q2M) | Working |
 | ACM | Volume knob and dB display, 1 dB steps (−90 … 0 dB) | Working |
 | ACM | Mute (short press, `MUTE` on the display) | Working |
-| ACM | Output toggle (hold 1.5–3 s, `-HP-` / `-SP-`) | Working; exclusive by default (`ae9_out_mute=1`) |
+| ACM | Output toggle (hold 1.5 s or longer, `-HP-` / `-SP-`) | Working; exclusive by default (`ae9_out_mute=1`) |
 | ACM | SBX button and light | Working |
 | ACM | Headphone gain (IEM / Normal / High) | Hardware 3-position switch; not software-controlled |
 | ACM | Mic / line input (6.3 mm, XLR) | Working; 48 V phantom not exposed |
@@ -264,7 +264,7 @@ amixer -c Creative sset 'AE-9 Output' Headphone
 amixer -c Creative sset 'AE-9 Output' Speakers
 ```
 
-Or hold the knob for 1.5–3 s. With the default `ae9_out_mute=1` the two positions are
+Or hold the knob for 1.5 s or longer. With the default `ae9_out_mute=1` the two positions are
 exclusive: Headphone writes the ES9038 front mute (register `0x1d`), mutes the
 SABRE9006 and disables every line-out pin, so jacks 13–16 are silent; Speakers keeps
 the line-out live and drops the ACM headphone-amp bit.

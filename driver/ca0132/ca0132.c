@@ -10374,9 +10374,10 @@ static void ae9_toggle_ctl(struct hda_codec *codec, const char *name, bool is_en
 	kfree(uctl);
 }
 
-/* The knob is button 2 (Windows 0x3f6b0): short press = mute, press held
- * between AcmEncoderMidPressMs (1500) and LongPressMs (3000) = output toggle,
- * longer = encoder LED (not implemented). */
+/* The knob is button 2 (Windows 0x3f6b0): short press = mute, press held for
+ * AcmEncoderMidPressMs (1500) or longer = output toggle.  The ACM reports at
+ * most LongPressMs (3000).  Windows uses that long press for the encoder LED,
+ * which is not implemented here, so it toggles the output as well. */
 static void ae9_acm_service_knob_press(struct hda_codec *codec)
 {
 	struct ca0132_spec *spec = codec->spec;
@@ -10388,11 +10389,9 @@ static void ae9_acm_service_knob_press(struct hda_codec *codec)
 		ae9_toggle_ctl(codec, "Master Playback Switch", false);
 		codec_info(codec, "AE-9 ACM: knob press (%d ms) -> mute toggle\n", ms);
 		ae9_acm_display_changed(spec);
-	} else if (ms < 3000) {
-		ae9_toggle_ctl(codec, "AE-9 Output", true);	/* select_out flags pending_mode */
-		codec_info(codec, "AE-9 ACM: knob mid press (%d ms) -> output toggle\n", ms);
 	} else {
-		codec_info(codec, "AE-9 ACM: knob long press (%d ms), ignored\n", ms);
+		ae9_toggle_ctl(codec, "AE-9 Output", true);	/* select_out flags pending_mode */
+		codec_info(codec, "AE-9 ACM: knob hold (%d ms) -> output toggle\n", ms);
 	}
 }
 
