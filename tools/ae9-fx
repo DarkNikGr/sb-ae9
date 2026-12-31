@@ -209,7 +209,9 @@ INPUT_FORMATS = [("Auto (ALSA default)", ""),
 INPUT_RATE_CHOICES = [44100, 48000, 88200, 96000, 192000]
 # key: (PipeWire node name, maximum rate, where the value is stored)
 INPUTS = {
-    "mic": ("alsa_input.pci-0000_29_00.0.analog-stereo", 96000, "rule"),
+    # The ACP node name contains the PCI slot, so match it by pattern; the rule
+    # also checks alsa.mixer_name to leave other sound cards alone.
+    "mic": ("~alsa_input.*analog-stereo", 96000, "rule"),
     "linein": ("alsa_input.ae9_linein", 192000, "adapter"),
     "wuh": ("alsa_input.ae9_wuh", 96000, "adapter"),
     "spdif": ("alsa_input.ae9_spdif", 192000, "adapter"),
@@ -439,12 +441,13 @@ def _parse_rate_fmt(block):
             fmt.group(1) if fmt else "")
 
 
-def input_rule_state(node):
-    """Rate/format saved for an ACP input in 54-ae9-input-format.conf."""
-    for block in _read_text(INPUT_FORMAT_CONF).split("\n  {"):
-        if f'"{node}"' in block:
-            return _parse_rate_fmt(block)
-    return 0, ""
+def input_rule_state():
+    """Rate/format saved for the ACP input in 54-ae9-input-format.conf.
+
+    ae9-fx writes a single rule there, so files from older versions, which
+    named a fixed PCI slot, are read as well.
+    """
+    return _parse_rate_fmt(_read_text(INPUT_FORMAT_CONF))
 
 
 def write_input_rule(node, rate, fmt):
@@ -467,7 +470,8 @@ def write_input_rule(node, rate, fmt):
                 "monitor.alsa.rules = [\n"
                 "  {\n"
                 "    matches = [\n"
-                f'      {{ node.name = "{node}" }}\n'
+                f'      {{ node.name = "{node}", '
+                'alsa.mixer_name = "Creative Sound Blaster AE-9" }\n'
                 "    ]\n"
                 "    actions = {\n"
                 "      update-props = {\n"
@@ -519,7 +523,7 @@ def write_adapter_input(node, rate, fmt):
 def saved_input_state(key):
     node, _max_rate, where = INPUTS[key]
     if where == "rule":
-        return input_rule_state(node)
+        return input_rule_state()
     return adapter_input_state(node)
 
 
