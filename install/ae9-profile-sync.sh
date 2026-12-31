@@ -126,12 +126,17 @@ try:
     data = json.load(sys.stdin)
 except Exception:
     sys.exit(1)
+devs = set()
+for o in data:
+    p = (o.get("info") or {}).get("props") or {}
+    if p.get("device.vendor.id") == "0x1102" and p.get("device.product.id") == "0x0010":
+        devs.add(o["id"])
 for o in data:
     p = (o.get("info") or {}).get("props") or {}
     if p.get("media.class") != "Audio/Sink":
         continue
     n = p.get("node.name", "")
-    if "pci-0000_29_00.0" not in n or "analog" not in n or "iec958" in n:
+    if p.get("device.id") not in devs or "analog" not in n or "iec958" in n:
         continue
     print(str(o["id"]) + "|" + n)
     break
@@ -167,12 +172,17 @@ try:
     data = json.load(sys.stdin)
 except Exception:
     sys.exit(1)
+devs = set()
+for o in data:
+    p = (o.get("info") or {}).get("props") or {}
+    if p.get("device.vendor.id") == "0x1102" and p.get("device.product.id") == "0x0010":
+        devs.add(o["id"])
 for o in data:
     p = (o.get("info") or {}).get("props") or {}
     if p.get("media.class") != "Audio/Sink":
         continue
     n = p.get("node.name", "")
-    if "pci-0000_29_00.0" not in n or "analog" not in n or "iec958" in n:
+    if p.get("device.id") not in devs or "analog" not in n or "iec958" in n:
         continue
     print(o["id"]); break
 '
