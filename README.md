@@ -329,7 +329,7 @@ a separate rate and bit-depth setting for each input:
 
 | Input | Node | Rates | Storage |
 |---|---|---|---|
-| Microphone (device 0) | `alsa_input.pci-0000_29_00.0.analog-stereo` | 44.1–96 kHz | `54-ae9-input-format.conf` |
+| Microphone (device 0) | `alsa_input.pci-<slot>.analog-stereo` | 44.1–96 kHz | `54-ae9-input-format.conf` |
 | Line In (device 4) | `alsa_input.ae9_linein` | 44.1–192 kHz | `20-ae9-inputs.conf` |
 | What U Hear (device 2) | `alsa_input.ae9_wuh` | 44.1–96 kHz | `20-ae9-inputs.conf` |
 | S/PDIF in (device 10) | `alsa_input.ae9_spdif` | 44.1–192 kHz | `20-ae9-inputs.conf` |
